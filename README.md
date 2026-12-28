@@ -1,0 +1,82 @@
+# OpenCore EFI for VAIO VJS123
+
+OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-booting **macOS Sonoma 14.8.10** and Windows.
+
+> **Tóm tắt tiếng Việt:** Bộ EFI chạy macOS Sonoma song song Windows trên VAIO VJS123. Trước khi dùng, bạn **phải tạo SMBIOS riêng** (xem mục *Before you use it*). Phần quan trọng nhất là `ReservedMemory`: thiếu nó, máy ghi hỏng dữ liệu một cách ngẫu nhiên và cài macOS sẽ lỗi.
+
+## Hardware
+
+| Part | Model |
+|---|---|
+| CPU / GPU | Core i7-1065G7, Iris Plus (8086:8A52) |
+| RAM | 16 GB LPDDR4X, soldered |
+| SSD | Hikvision E100N 512 GB, M.2 SATA |
+| Wi-Fi / Bluetooth | Intel AX200 |
+| LAN | Realtek RTL8168 (rev 15) |
+| Audio | Realtek ALC255, layout-id 3 |
+| Touchpad | ELAN0902, I2C |
+| Screen | BOE 12.5", 1920×1080 |
+| SMBIOS | MacBookPro16,2 |
+
+## Status
+
+| Feature | State |
+|---|---|
+| Graphics acceleration, brightness device | Detected, Metal 3 |
+| Wi-Fi | Works (AirportItlwm, Sonoma 14.4+ build) |
+| Bluetooth | Turns on and survives a restart; pairing not tested |
+| Touchpad, keyboard, USB | Work |
+| Battery percentage and charging | Works |
+| HiDPI | Works, see `display/` |
+| Speakers, microphone, camera | Detected, not tested by ear or eye |
+| LAN | Driver loads, not tested with a cable |
+| Sleep / wake | Not tested |
+| SD card reader (10ec:522a) | No driver included |
+| Fingerprint reader, AirDrop | Do not work |
+
+## Before you use it
+
+1. **Generate your own SMBIOS.** The serial, MLB, UUID and ROM in `config.plist` are placeholders. Create values for `MacBookPro16,2` with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and put them in `PlatformInfo > Generic`.
+2. **BIOS:** Secure Boot off, network (PXE) boot off, *Intel Virtualization Technology* disabled. With VT-d on, this config made Wi-Fi disappear.
+3. Check that your firmware memory map matches before relying on `ReservedMemory`. It was measured on one machine.
+4. Keep a bootable USB copy, and back up the EFI partition before changing it.
+5. Stay on Sonoma. The Wi-Fi kext here is built for it.
+
+The boot picker waits for a choice (`Timeout` = 0). Boot arguments are still verbose.
+
+## Fixes specific to this machine
+
+### Random data corruption: `UEFI > ReservedMemory`
+Data that devices (SSD and USB) wrote into some RAM pages below 1 MB came back as zeros, while the CPU could use the same pages normally. Memtest86+ found nothing, but the macOS installer failed and file checksums changed on every read. Reserving `0x3000–0x9EFFF` (624 KB) fixed it: 6 of 6 read rounds had errors before, 0 of 6 after.
+
+Likely cause, not proven: three PCIe root ports report an empty prefetch window at address 0, so they may claim device writes to that range.
+
+### Hang at `EXITBS:START`: Booter quirks
+`SetupVirtualMap` and `EnableWriteUnprotector` on; `RebuildAppleMemoryMap` and `SyncRuntimePermissions` off.
+
+### USB ports without devices: `SSDT-RHUB`, `SSDT-RHUB-TXHC`
+Hide the firmware's USB root hub descriptions from macOS so it finds the ports itself.
+
+### Touchpad: `SSDT-TPDX`
+Two problems at once. The firmware leaves out the I2C address unless it sees Windows 8 or later, and macOS does not run the table-level statement that marks the touchpad as present. The table adds a macOS-only copy of the device with both conditions fixed.
+
+### Battery: `SSDT-BATT` and the `_BIF` to `XBIF` patch
+The firmware's `_BIF` uses a 16-bit embedded controller access that macOS rejects, so the battery looked absent. The replacement reads the capacity values directly and skips the serial number. Other systems still get the original method.
+
+### Bluetooth: two NVRAM values
+BlueToolFixup 2.7 and later needs `bluetoothExternalDongleFailed` and `bluetoothInternalControllerInfo`.
+
+### Flicker in HiDPI: `AAPL,GfxYTile`
+Moving the pointer in a HiDPI size caused `Display Pipe Underrun` errors. Setting this iGPU property to `01000000` stopped them in our test.
+
+## Folders
+
+- `EFI/` – copy to the EFI partition or a FAT32 USB drive
+- `display/` – HiDPI sizes for the built-in panel: `sudo sh display/install-hidpi.sh`, then restart (`undo` removes it)
+- `tools/` – scripts that rebuild `SSDT-TPDX` and `SSDT-BATT` from your own `DSDT.aml`; they stop if the firmware differs
+
+## Credits
+
+[OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
+
+The kexts and OpenCore remain under their authors' licenses. This is a personal setup shared as is, with no warranty. You can lose data; back up first.

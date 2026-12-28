@@ -1,0 +1,8 @@
+.DS_Store
+._*
+opencore-*.txt
+SysReport/
+*.dmg
+*.img
+com.apple.recovery.boot/
+config.local.plist
