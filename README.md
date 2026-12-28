@@ -23,7 +23,8 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | Feature | State |
 |---|---|
 | Graphics acceleration, brightness device | Detected, Metal 3 |
-| Wi-Fi | Works (AirportItlwm, Sonoma 14.4+ build) |
+| Wi-Fi | Works, also after sleep (patched AirportItlwm, Sonoma 14.4+ build) |
+| iMessage | Works over Wi-Fi with your own SMBIOS |
 | Bluetooth | Turns on and survives a restart; pairing not tested |
 | Touchpad, keyboard, USB | Work, also after sleep |
 | Brightness keys (F5/F6) | Work |
@@ -33,7 +34,8 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | LAN | Driver loads, not tested with a cable |
 | Sleep / wake | Works from the menu, when idle and by closing the lid, on AC power; not tested on battery |
 | SD card reader (10ec:522a) | Works: hot-plug, reading (45-50 MB/s) and sleep; writing not tested |
-| Fingerprint reader, AirDrop | Do not work |
+| Fingerprint reader | Does not work |
+| AirDrop | Did not work in our test; macOS shows no `awdl0` interface |
 
 ## Before you use it
 
@@ -79,6 +81,13 @@ Moving the pointer in a HiDPI size caused `Display Pipe Underrun` errors. Settin
 3. **Black screen after waking, `Timeout waiting for HPD` in the log.** Fixed by using `AAPL,ig-platform-id` `0200518A` (0x8A510002) instead of the default 0x8A520000.
 4. **Keyboard died a few seconds after waking.** Fixed with `ps2kbdonly=1`. Likely cause, not proven: the touchpad is also wired to the PS/2 controller, and its unread data blocks the keyboard. `SSDT-PS2K` also makes the keyboard driver wait 500 ms on wake; it did not fix this alone and may not be needed.
 
+### iMessage: patched `AirportItlwm`
+On macOS 14.4 and newer, the official AirportItlwm 2.3.0 leaves the Wi-Fi link quality at -2. Apple push then refuses to use Wi-Fi, and iMessage keeps spinning while it registers. This EFI uses the [2.3.0 build from DexterSLamb](https://github.com/DexterSLamb/itlwm/releases/tag/v2.3.0) (`51543d6`), which reports the link quality. The change is proposed in [itlwm PR 1056](https://github.com/OpenIntelWireless/itlwm/pull/1056) and was not merged when this was written. To check yours, use the name of your Wi-Fi interface:
+
+```
+echo "show State:/Network/Interface/en1/LinkQuality" | scutil
+```
+
 ### TRIM
 macOS leaves TRIM off for this SATA SSD. We turned it on with `sudo trimforce enable`, after a backup. It is a macOS setting, not part of this EFI, and Apple gives no guarantee for third-party SSDs.
 
@@ -90,6 +99,6 @@ macOS leaves TRIM off for this SATA SSD. We turned it on with `sudo trimforce en
 
 ## Credits
 
-[Picker images and fonts (OcBinaryData), OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [RealtekCardReader and RealtekCardReaderFriend](https://github.com/0xFireWolf/RealtekCardReader) by 0xFireWolf · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
+[Picker images and fonts (OcBinaryData), OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless, link quality fix by [DexterSLamb](https://github.com/DexterSLamb/itlwm) · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [RealtekCardReader and RealtekCardReaderFriend](https://github.com/0xFireWolf/RealtekCardReader) by 0xFireWolf · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
 
 The kexts and OpenCore remain under their authors' licenses. This is a personal setup shared as is, with no warranty. You can lose data; back up first.

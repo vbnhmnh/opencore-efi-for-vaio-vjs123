@@ -739,7 +739,7 @@
 				<key>BundlePath</key>
 				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>Intel AX200 Wi-Fi (Sonoma 14.4+ build)</string>
+				<string>Wi-Fi with link quality fix (itlwm PR 1056)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
