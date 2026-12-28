@@ -31,7 +31,7 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | Speakers, microphone, camera | Detected, not tested by ear or eye |
 | LAN | Driver loads, not tested with a cable |
 | Sleep / wake | Works from the menu, when idle and by closing the lid, on AC power; not tested on battery |
-| SD card reader (10ec:522a) | No driver included |
+| SD card reader (10ec:522a) | Works: hot-plug, reading (45-50 MB/s) and sleep; writing not tested |
 | Fingerprint reader, AirDrop | Do not work |
 
 ## Before you use it
@@ -42,7 +42,7 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 4. Keep a bootable USB copy, and back up the EFI partition before changing it.
 5. Stay on Sonoma. The Wi-Fi kext here is built for it.
 
-The boot picker is graphical and waits for a choice (`Timeout` = 0). Press the space bar to show Recovery and Reset NVRAM. macOS still boots in verbose mode (`-v`).
+The boot picker is graphical and waits for a choice (`Timeout` = 0). Press the space bar to show Recovery and Reset NVRAM. To see the boot log, add `-v` to `boot-args`. Keep `-vi2c-force-polling`: the touchpad needs it.
 
 ## Fixes specific to this machine
 
@@ -75,6 +75,9 @@ Moving the pointer in a HiDPI size caused `Display Pipe Underrun` errors. Settin
 3. **Black screen after waking, `Timeout waiting for HPD` in the log.** Fixed by using `AAPL,ig-platform-id` `0200518A` (0x8A510002) instead of the default 0x8A520000.
 4. **Keyboard died a few seconds after waking.** Fixed with `ps2kbdonly=1`. Likely cause, not proven: the touchpad is also wired to the PS/2 controller, and its unread data blocks the keyboard. `SSDT-PS2K` also makes the keyboard driver wait 500 ms on wake; it did not fix this alone and may not be needed.
 
+### TRIM
+macOS leaves TRIM off for this SATA SSD. We turned it on with `sudo trimforce enable`, after a backup. It is a macOS setting, not part of this EFI, and Apple gives no guarantee for third-party SSDs.
+
 ## Folders
 
 - `EFI/` – copy to the EFI partition or a FAT32 USB drive
@@ -83,6 +86,6 @@ Moving the pointer in a HiDPI size caused `Display Pipe Underrun` errors. Settin
 
 ## Credits
 
-[Picker images and fonts (OcBinaryData), OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
+[Picker images and fonts (OcBinaryData), OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [RealtekCardReader and RealtekCardReaderFriend](https://github.com/0xFireWolf/RealtekCardReader) by 0xFireWolf · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
 
 The kexts and OpenCore remain under their authors' licenses. This is a personal setup shared as is, with no warranty. You can lose data; back up first.
