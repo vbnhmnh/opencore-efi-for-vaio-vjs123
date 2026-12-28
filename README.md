@@ -25,12 +25,12 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | Graphics acceleration, brightness device | Detected, Metal 3 |
 | Wi-Fi | Works (AirportItlwm, Sonoma 14.4+ build) |
 | Bluetooth | Turns on and survives a restart; pairing not tested |
-| Touchpad, keyboard, USB | Work |
+| Touchpad, keyboard, USB | Work, also after sleep |
 | Battery percentage and charging | Works |
 | HiDPI | Works, see `display/` |
 | Speakers, microphone, camera | Detected, not tested by ear or eye |
 | LAN | Driver loads, not tested with a cable |
-| Sleep / wake | Not tested |
+| Sleep / wake | Works from the menu, when idle and by closing the lid, on AC power; not tested on battery |
 | SD card reader (10ec:522a) | No driver included |
 | Fingerprint reader, AirDrop | Do not work |
 
@@ -42,7 +42,7 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 4. Keep a bootable USB copy, and back up the EFI partition before changing it.
 5. Stay on Sonoma. The Wi-Fi kext here is built for it.
 
-The boot picker waits for a choice (`Timeout` = 0). Boot arguments are still verbose.
+The boot picker is graphical and waits for a choice (`Timeout` = 0). Press the space bar to show Recovery and Reset NVRAM. macOS still boots in verbose mode (`-v`).
 
 ## Fixes specific to this machine
 
@@ -69,14 +69,20 @@ BlueToolFixup 2.7 and later needs `bluetoothExternalDongleFailed` and `bluetooth
 ### Flicker in HiDPI: `AAPL,GfxYTile`
 Moving the pointer in a HiDPI size caused `Display Pipe Underrun` errors. Setting this iGPU property to `01000000` stopped them in our test.
 
+### Sleep: four separate problems
+1. **Woke up at once.** USB, LAN, audio and Wi-Fi share wake event `0x6D`. `SSDT-GPRW` and the `GPRW` to `XPRW` patch stop that event from waking macOS, so USB keyboards and mice cannot wake it either.
+2. **Panic `Cannot allow DC9 without disallowing DC6`.** Fixed with the boot argument `-noDC9` ([same CPU, same panic](https://github.com/acidanthera/bugtracker/issues/1207)).
+3. **Black screen after waking, `Timeout waiting for HPD` in the log.** Fixed by using `AAPL,ig-platform-id` `0200518A` (0x8A510002) instead of the default 0x8A520000.
+4. **Keyboard died a few seconds after waking.** Fixed with `ps2kbdonly=1`. Likely cause, not proven: the touchpad is also wired to the PS/2 controller, and its unread data blocks the keyboard. `SSDT-PS2K` also makes the keyboard driver wait 500 ms on wake; it did not fix this alone and may not be needed.
+
 ## Folders
 
 - `EFI/` – copy to the EFI partition or a FAT32 USB drive
 - `display/` – HiDPI sizes for the built-in panel: `sudo sh display/install-hidpi.sh`, then restart (`undo` removes it)
-- `tools/` – scripts that rebuild `SSDT-TPDX` and `SSDT-BATT` from your own `DSDT.aml`; they stop if the firmware differs
+- `tools/` – scripts that check your own `DSDT.aml` and rebuild `SSDT-TPDX`, `SSDT-BATT`, `SSDT-GPRW` and `SSDT-PS2K`; they stop if the firmware differs
 
 ## Credits
 
-[OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
+[Picker images and fonts (OcBinaryData), OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
 
 The kexts and OpenCore remain under their authors' licenses. This is a personal setup shared as is, with no warranty. You can lose data; back up first.
