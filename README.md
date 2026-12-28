@@ -26,6 +26,7 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | Wi-Fi | Works (AirportItlwm, Sonoma 14.4+ build) |
 | Bluetooth | Turns on and survives a restart; pairing not tested |
 | Touchpad, keyboard, USB | Work, also after sleep |
+| Brightness keys (F5/F6) | Work |
 | Battery percentage and charging | Works |
 | HiDPI | Works, see `display/` |
 | Speakers, microphone, camera | Detected, not tested by ear or eye |
@@ -63,6 +64,9 @@ Two problems at once. The firmware leaves out the I2C address unless it sees Win
 ### Battery: `SSDT-BATT` and the `_BIF` to `XBIF` patch
 The firmware's `_BIF` uses a 16-bit embedded controller access that macOS rejects, so the battery looked absent. The replacement reads the capacity values directly and skips the serial number. Other systems still get the original method.
 
+### Brightness keys: `SSDT-BRT` and the `_Q8E`, `_Q8F`, `_Q94` renames
+The firmware handles the brightness key events only when the system reports itself as Windows 8 or newer, so macOS never got them. On macOS the replacement methods send the events to VoodooPS2Keyboard as brightness down/up. Other systems still get the original methods.
+
 ### Bluetooth: two NVRAM values
 BlueToolFixup 2.7 and later needs `bluetoothExternalDongleFailed` and `bluetoothInternalControllerInfo`.
 
@@ -82,7 +86,7 @@ macOS leaves TRIM off for this SATA SSD. We turned it on with `sudo trimforce en
 
 - `EFI/` – copy to the EFI partition or a FAT32 USB drive
 - `display/` – HiDPI sizes for the built-in panel: `sudo sh display/install-hidpi.sh`, then restart (`undo` removes it)
-- `tools/` – scripts that check your own `DSDT.aml` and rebuild `SSDT-TPDX`, `SSDT-BATT`, `SSDT-GPRW` and `SSDT-PS2K`; they stop if the firmware differs
+- `tools/` – scripts that check your own `DSDT.aml` and rebuild `SSDT-TPDX`, `SSDT-BATT`, `SSDT-GPRW`, `SSDT-PS2K` and `SSDT-BRT`; they stop if the firmware differs
 
 ## Credits
 
