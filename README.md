@@ -103,7 +103,7 @@ macOS leaves TRIM off for this SATA SSD. We turned it on with `sudo trimforce en
 
 ## Folders
 
-- `EFI/` – copy to the EFI partition or a FAT32 USB drive
+- `EFI/` – copy to the EFI partition or a FAT32 USB drive. Include the hidden `.contentVisibility` files; without the one in `EFI/OC`, OpenCore lists itself in the picker as "NO NAME"
 - `bluetooth/` – optional macOS helper that restarts Bluetooth after waking
 - `display/` – HiDPI sizes for the built-in panel: `sudo sh display/install-hidpi.sh`, then restart (`undo` removes it)
 - `tools/` – scripts that check your own `DSDT.aml` and rebuild `SSDT-TPDX`, `SSDT-BATT`, `SSDT-GPRW`, `SSDT-PS2K` and `SSDT-BRT`; they stop if the firmware differs
