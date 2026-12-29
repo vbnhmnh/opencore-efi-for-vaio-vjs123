@@ -4,7 +4,9 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 
 > **Tóm tắt tiếng Việt:** Bộ EFI chạy macOS Sonoma song song Windows trên VAIO VJS123. Trước khi dùng, bạn **phải tạo SMBIOS riêng** (xem mục *Before you use it*). Phần quan trọng nhất là `ReservedMemory`: thiếu nó, máy ghi hỏng dữ liệu một cách ngẫu nhiên và cài macOS sẽ lỗi.
 
-<img src="images/about-this-mac.png" width="300" alt="About This Mac on the VAIO: MacBook Pro, Core i7, Iris Plus Graphics, 16 GB, macOS Sonoma 14.8.10; serial number covered">
+<img src="images/about-this-mac.png" width="300" alt="About This Mac showing VAIO SX12, 2021, Core i7, Iris Plus Graphics, 16 GB, macOS Sonoma 14.8.10; serial number covered">
+
+*Edited picture: the VAIO photo (© VAIO Corporation) was added and the serial number covered. The name is a local setting; macOS itself still shows a MacBook Pro picture.*
 
 ## Hardware
 
