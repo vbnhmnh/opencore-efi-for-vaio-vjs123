@@ -30,10 +30,10 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | Brightness keys (F5/F6) | Work |
 | Battery percentage and charging | Works |
 | HiDPI | Works, see `display/` |
-| Speakers, microphone, camera | Detected, not tested by ear or eye |
+| Speakers, microphone, camera | Work |
 | LAN | Works at 1 Gbps; not tested after sleep. A poor cable that still gave 100 Mbps in Windows got no link in macOS |
 | Sleep / wake | Works from the menu, when idle and by closing the lid, on AC power; not tested on battery |
-| SD card reader (10ec:522a) | Works: hot-plug, reading (45-50 MB/s) and sleep; writing not tested |
+| SD card reader (10ec:522a) | Works: hot-plug, reading (45-50 MB/s), writing and sleep |
 | Fingerprint reader | Does not work |
 | AirDrop | Did not work in our test; macOS shows no `awdl0` interface |
 
