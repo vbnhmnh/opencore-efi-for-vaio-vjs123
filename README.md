@@ -25,13 +25,13 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | Graphics acceleration, brightness device | Detected, Metal 3 |
 | Wi-Fi | Works, also after sleep (patched AirportItlwm, Sonoma 14.4+ build) |
 | iMessage | Works over Wi-Fi with your own SMBIOS |
-| Bluetooth | Turns on and survives a restart; pairing not tested |
+| Bluetooth | Works with a Logitech MX Anywhere 3, also after sleep with the helper in `bluetooth/`; audio not tested |
 | Touchpad, keyboard, USB | Work, also after sleep |
 | Brightness keys (F5/F6) | Work |
 | Battery percentage and charging | Works |
 | HiDPI | Works, see `display/` |
 | Speakers, microphone, camera | Detected, not tested by ear or eye |
-| LAN | Driver loads, not tested with a cable |
+| LAN | Works at 1 Gbps; not tested after sleep. A poor cable that still gave 100 Mbps in Windows got no link in macOS |
 | Sleep / wake | Works from the menu, when idle and by closing the lid, on AC power; not tested on battery |
 | SD card reader (10ec:522a) | Works: hot-plug, reading (45-50 MB/s) and sleep; writing not tested |
 | Fingerprint reader | Does not work |
@@ -72,6 +72,16 @@ The firmware handles the brightness key events only when the system reports itse
 ### Bluetooth: two NVRAM values
 BlueToolFixup 2.7 and later needs `bluetoothExternalDongleFailed` and `bluetoothInternalControllerInfo`.
 
+### Bluetooth mouse: newer Intel kexts and a wake helper
+With the official IntelBluetoothFirmware 2.4.0, a Logitech MX Anywhere 3 would not pair. This EFI uses `IntelBTPatcher` and `IntelBluetoothFirmware` 2.5.3 from the [lshbluesky fork](https://github.com/lshbluesky/IntelBluetoothFirmware/releases/tag/v2.5.3).
+
+- The patcher alone made pairing possible, but the link dropped 12 times before it held, and the mouse did not come back after sleep.
+- With the newer AX200 firmware as well, it connected on the first try. We unplugged a 2.4 GHz USB receiver at the same time, so we cannot say which of the two helped. The firmware file inside the kext is identical to the one in linux-firmware.
+- Shut down fully after changing the firmware kext. A restart can leave the old firmware running.
+- We skipped 2.5.4 because it adds USB idle suspend, which we have not tested with sleep on this machine.
+
+After waking, macOS drops the Bluetooth USB device and `bluetoothd` can hold on to the dead one until it aborts, about 40 to 100 seconds later. `sudo sh bluetooth/restart-on-wake.sh` installs a small background job that restarts `bluetoothd` after each wake; the mouse then came back in 8 seconds. All Bluetooth devices reconnect at that moment. `undo` removes it.
+
 ### Flicker in HiDPI: `AAPL,GfxYTile`
 Moving the pointer in a HiDPI size caused `Display Pipe Underrun` errors. Setting this iGPU property to `01000000` stopped them in our test.
 
@@ -94,11 +104,12 @@ macOS leaves TRIM off for this SATA SSD. We turned it on with `sudo trimforce en
 ## Folders
 
 - `EFI/` – copy to the EFI partition or a FAT32 USB drive
+- `bluetooth/` – optional macOS helper that restarts Bluetooth after waking
 - `display/` – HiDPI sizes for the built-in panel: `sudo sh display/install-hidpi.sh`, then restart (`undo` removes it)
 - `tools/` – scripts that check your own `DSDT.aml` and rebuild `SSDT-TPDX`, `SSDT-BATT`, `SSDT-GPRW`, `SSDT-PS2K` and `SSDT-BRT`; they stop if the firmware differs
 
 ## Credits
 
-[Picker images and fonts (OcBinaryData), OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless, link quality fix by [DexterSLamb](https://github.com/DexterSLamb/itlwm) · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [RealtekCardReader and RealtekCardReaderFriend](https://github.com/0xFireWolf/RealtekCardReader) by 0xFireWolf · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
+[Picker images and fonts (OcBinaryData), OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, VoodooPS2, BrcmPatchRAM](https://github.com/acidanthera) by acidanthera · [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) · [AirportItlwm and IntelBluetoothFirmware](https://github.com/OpenIntelWireless) by OpenIntelWireless, link quality fix by [DexterSLamb](https://github.com/DexterSLamb/itlwm), Bluetooth LE fix and newer firmware by [lshbluesky](https://github.com/lshbluesky/IntelBluetoothFirmware) and contributors · [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) by Mieze · [RealtekCardReader and RealtekCardReaderFriend](https://github.com/0xFireWolf/RealtekCardReader) by 0xFireWolf · [Ice Lake notes](https://github.com/m0d16l14n1/icelake-hackintosh) by m0d16l14n1
 
 The kexts and OpenCore remain under their authors' licenses. This is a personal setup shared as is, with no warranty. You can lose data; back up first.
