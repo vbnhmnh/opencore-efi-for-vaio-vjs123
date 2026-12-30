@@ -29,15 +29,16 @@ OpenCore 1.0.8 (DEBUG build) EFI for the VAIO VJS123C11N (Ice Lake), dual-bootin
 | Graphics acceleration, brightness device | Detected, Metal 3 |
 | Wi-Fi | Works, also after sleep (patched AirportItlwm, Sonoma 14.4+ build) |
 | iMessage | Works over Wi-Fi with your own SMBIOS |
-| Bluetooth | Works with a Logitech MX Anywhere 3, also after sleep with the helper in `bluetooth/`; audio not tested |
-| Touchpad, keyboard, USB | Work, also after sleep |
+| Bluetooth | Works with a Logitech MX Anywhere 3, also after sleep with the helper in `bluetooth/`; Bluetooth headphones work |
+| Touchpad, keyboard, all USB ports | Work, also after sleep |
 | Brightness keys (F5/F6) | Work |
 | Battery percentage and charging | Works |
 | HiDPI | Works, see `display/` |
-| Speakers, microphone, camera | Work |
+| Speakers, microphone, camera, wired headphones | Work |
 | LAN | Works at 1 Gbps; not tested after sleep. A poor cable that still gave 100 Mbps in Windows got no link in macOS |
-| Sleep / wake | Works from the menu, when idle and by closing the lid, on AC power; not tested on battery |
+| Sleep / wake | Works from the menu, when idle and by closing the lid, on AC power and on battery |
 | SD card reader (10ec:522a) | Works: hot-plug, reading (45-50 MB/s), writing and sleep |
+| External display | Not tested |
 | Fingerprint reader | Does not work |
 | AirDrop | Did not work in our test; macOS shows no `awdl0` interface |
 
