@@ -34,7 +34,9 @@ OpenCore 1.0.8 EFI for the VAIO SX12 (VJS123C11N, Ice Lake), running **macOS Son
 | Keyboard, touchpad, brightness keys | ✅ |
 | USB ports, SD card reader | ✅ |
 | Battery status, sleep and wake | ✅ |
-| External display | Not tested |
+| HDMI port | ❌ Not supported by the macOS Ice Lake graphics driver |
+| USB-C display, up to 4K 60 Hz | ✅ Picture only, no sound over the display |
+| VGA | Not tested |
 | AirDrop | ❌ |
 | Fingerprint reader | ❌ |
 
@@ -66,6 +68,8 @@ The boot picker waits for a choice. Press the space bar to show Recovery and Res
 | `-noDC9`, `ps2kbdonly=1`, `SSDT-PS2K` | Sleep, and the keyboard after waking |
 | `AAPL,ig-platform-id` `0200518A` | Picture after waking |
 | `AAPL,GfxYTile` `01000000` | Stops HiDPI flicker |
+| `ICLTypeCHPD.kext` | USB-C display, including sleep with it connected |
+| `No-hda-gfx` on the audio device | Prevents a crash when a USB-C DisplayPort monitor is connected |
 | NVRAM `bluetoothExternalDongleFailed`, `bluetoothInternalControllerInfo` | Bluetooth |
 
 ## Notes
@@ -73,6 +77,7 @@ The boot picker waits for a choice. Press the space bar to show Recovery and Res
 - **Use macOS Sonoma 14.4 or a later 14.x.** The Wi-Fi kext is built for those versions only.
 - `AirportItlwm` is the [DexterSLamb build](https://github.com/DexterSLamb/itlwm/releases/tag/v2.3.0), needed for iMessage over Wi-Fi.
 - `IntelBTPatcher` and `IntelBluetoothFirmware` are the [lshbluesky builds](https://github.com/lshbluesky/IntelBluetoothFirmware/releases/tag/v2.5.3), needed for Bluetooth LE mice. Shut down fully after changing them.
+- `ICLTypeCHPD` is a small Lilu plugin written for this laptop and tested on 14.8.10 only. Its source is in `display/ICLTypeCHPD`; the boot argument `-iclhpdoff` turns it off. To build it, run `build.sh` with the paths to Lilu's `Contents/Resources` and [MacKernelSDK](https://github.com/acidanthera/MacKernelSDK).
 - The scripts in `tools/` rebuild the custom SSDTs from your own `DSDT.aml` and stop if the firmware differs.
 
 ## Credits
