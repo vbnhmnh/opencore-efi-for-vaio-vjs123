@@ -29,13 +29,13 @@ OpenCore 1.0.8 EFI for the VAIO SX12 (VJS123C11N, Ice Lake), running **macOS Son
 | Graphics acceleration (Metal 3), HiDPI | ✅ |
 | Wi-Fi, iMessage | ✅ |
 | Bluetooth | ✅ |
-| LAN | ✅ (not tested after sleep) |
+| LAN | ✅ |
 | Speakers, microphone, camera, headphones | ✅ |
 | Keyboard, touchpad, brightness keys | ✅ |
 | USB ports, SD card reader | ✅ |
 | Battery status, sleep and wake | ✅ |
 | HDMI port | ❌ Not supported by the macOS Ice Lake graphics driver |
-| USB-C display, up to 4K 60 Hz | ✅ Picture only, no sound over the display |
+| USB-C display, up to 4K 60 Hz | ✅ No sound over the display; it can go black for 5–10 seconds after waking or closing the lid |
 | VGA | Not tested |
 | AirDrop | ❌ |
 | Fingerprint reader | ❌ |
