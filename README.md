@@ -2,8 +2,6 @@
 
 OpenCore 1.0.8 EFI for the VAIO SX12 (VJS123C11N, Ice Lake), running **macOS Sonoma 14.8.10** alongside Windows.
 
-> **Tóm tắt tiếng Việt:** Bộ EFI chạy macOS Sonoma song song Windows trên VAIO SX12 (VJS123). Trước khi dùng, bạn **phải tạo SMBIOS riêng** và chỉnh BIOS theo mục *Installation*. Đừng xoá `ReservedMemory` trong config: thiếu nó, dữ liệu có thể bị ghi hỏng.
-
 <img src="images/about-this-mac.png" width="300" alt="About This Mac showing VAIO SX12, 2021, Core i7, Iris Plus Graphics, 16 GB, macOS Sonoma 14.8.10; serial number covered">
 
 *Edited picture; laptop photo © VAIO Corporation.*
@@ -31,11 +29,11 @@ OpenCore 1.0.8 EFI for the VAIO SX12 (VJS123C11N, Ice Lake), running **macOS Son
 | Bluetooth | ✅ |
 | LAN | ✅ |
 | Speakers, microphone, camera, headphones | ✅ |
-| Keyboard, touchpad, brightness keys | ✅ |
+| Keyboard, touchpad, brightness and volume keys | ✅ |
 | USB ports, SD card reader | ✅ |
 | Battery status, sleep and wake | ✅ |
-| HDMI port | ❌ Not supported by the macOS Ice Lake graphics driver |
 | USB-C display, up to 4K 60 Hz | ✅ No sound over the display; it can go black for 5–10 seconds after waking or closing the lid |
+| HDMI port | ❌ Not supported by the macOS Ice Lake graphics driver |
 | VGA | Not tested |
 | AirDrop | ❌ |
 | Fingerprint reader | ❌ |
