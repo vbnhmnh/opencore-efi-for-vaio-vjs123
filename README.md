@@ -1,4 +1,4 @@
-# OpenCore EFI for VAIO VJS123
+# OpenCore EFI for VAIO SX 12 (VJS123)
 
 OpenCore 1.0.8 EFI for the VAIO SX12 (VJS123C11N, Ice Lake), running **macOS Sonoma 14.8.10** alongside Windows.
 
