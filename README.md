@@ -78,6 +78,7 @@ The boot picker waits for a choice. Press the space bar to show Recovery and Res
 - `AirportItlwm` is the [DexterSLamb build](https://github.com/DexterSLamb/itlwm/releases/tag/v2.3.0), needed for iMessage over Wi-Fi.
 - `IntelBTPatcher` and `IntelBluetoothFirmware` are the [lshbluesky builds](https://github.com/lshbluesky/IntelBluetoothFirmware/releases/tag/v2.5.3), needed for Bluetooth LE mice. Shut down fully after changing them.
 - `ICLTypeCHPD` is a small Lilu plugin written for this laptop and tested on 14.8.10 only. Its source is in `display/ICLTypeCHPD`; the boot argument `-iclhpdoff` turns it off. To build it, run `build.sh` with the paths to Lilu's `Contents/Resources` and [MacKernelSDK](https://github.com/acidanthera/MacKernelSDK).
+- If `Fn`+`F5`/`F6` stops working after waking, press and release `Fn` once. Seen once, after a long sleep with the lid closed; the cause is not known.
 - The scripts in `tools/` rebuild the custom SSDTs from your own `DSDT.aml` and stop if the firmware differs.
 
 ## Credits
